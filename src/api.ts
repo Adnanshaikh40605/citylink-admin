@@ -157,10 +157,59 @@ export type ShowItem = {
   videoFileUrl: string | null;
   thumbnail: string;
   duration: string;
+  collectionId?: string | null;
   views: number;
   featured: boolean;
   published: boolean;
   publishedAt: string;
+};
+
+export type CollectionItem = {
+  id: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  category: 'EVENTS' | 'PODCAST' | 'FILMS' | 'EDUCATION';
+  published: boolean;
+  featured: boolean;
+  videoCount?: number;
+};
+
+export type DailyUpdateItem = {
+  id: string;
+  title: string;
+  description: string;
+  contentType: 'IMAGE' | 'VIDEO';
+  imageUrl: string | null;
+  youtubeVideoId: string | null;
+  thumbnail: string;
+  published: boolean;
+  featured: boolean;
+  publishedAt: string;
+};
+
+export type PollOptionItem = {
+  id: string;
+  label: string;
+  imageUrl: string;
+  votes: number;
+  percentage: number;
+};
+
+export type PollItem = {
+  id: string;
+  question: string;
+  description: string;
+  category: 'EVENTS' | 'PODCAST' | 'FILMS' | 'EDUCATION';
+  banner: string;
+  status: 'DRAFT' | 'SCHEDULED' | 'ACTIVE' | 'CLOSED';
+  showResultsDuring: boolean;
+  startsAt: string;
+  endsAt: string;
+  matchId: string | null;
+  totalVotes: number;
+  winner: string | null;
+  options: PollOptionItem[];
 };
 
 export type BroadcastItem = {

@@ -68,6 +68,9 @@ export function DashboardPage() {
           <Link className="btn" to="/videos?new=1">
             Videos & Shows
           </Link>
+          <Link className="btn" to="/voting">
+            Voting & Polls
+          </Link>
         </div>
       </div>
     </>

@@ -24,7 +24,7 @@ type FormState = {
   venue: string;
   thumbnail: string;
   description: string;
-  status: 'UPCOMING' | 'LIVE' | 'COMPLETED';
+  status: 'UPCOMING' | 'LIVE' | 'COMPLETED' | 'HIGHLIGHTS';
   videoSource: 'YOUTUBE' | 'UPLOAD';
   youtubeVideoId: string;
   videoFileUrl: string;
@@ -228,6 +228,7 @@ export function MatchesPage() {
           <option value="UPCOMING">Upcoming</option>
           <option value="LIVE">Live</option>
           <option value="COMPLETED">Completed</option>
+          <option value="HIGHLIGHTS">Highlights</option>
         </select>
         <button
           type="button"
@@ -389,6 +390,7 @@ export function MatchesPage() {
                   <option value="UPCOMING">Upcoming</option>
                   <option value="LIVE">Live</option>
                   <option value="COMPLETED">Completed</option>
+          <option value="HIGHLIGHTS">Highlights</option>
                 </select>
               </label>
               <label className="full">

@@ -20,6 +20,7 @@ type FormState = {
   title: string;
   description: string;
   category: ShowItem['category'];
+  collectionId: string;
   videoSource: 'YOUTUBE' | 'UPLOAD';
   youtubeVideoId: string;
   videoFileUrl: string;
@@ -35,6 +36,7 @@ const emptyForm = (): FormState => ({
   title: '',
   description: '',
   category: 'EVENTS',
+  collectionId: '',
   videoSource: 'YOUTUBE',
   youtubeVideoId: '',
   videoFileUrl: '',
@@ -57,6 +59,9 @@ export function VideosPage() {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [collections, setCollections] = useState<
+    { id: string; title: string; category: string }[]
+  >([]);
 
   async function load() {
     setError(null);
@@ -73,6 +78,12 @@ export function VideosPage() {
   useEffect(() => {
     void load();
   }, [page, category]);
+
+  useEffect(() => {
+    void api<{ data: { id: string; title: string; category: string }[] }>('/admin/collections')
+      .then((body) => setCollections(body.data))
+      .catch(() => setCollections([]));
+  }, []);
 
   useEffect(() => {
     if (params.get('new') === '1') {
@@ -94,6 +105,7 @@ export function VideosPage() {
       title: item.title,
       description: item.description,
       category: item.category,
+      collectionId: item.collectionId ?? '',
       videoSource: item.videoSource,
       youtubeVideoId: item.youtubeVideoId ?? '',
       videoFileUrl: item.videoFileUrl ?? '',
@@ -133,6 +145,7 @@ export function VideosPage() {
         title: form.title.trim(),
         description: form.description,
         category: form.category,
+        collectionId: form.collectionId || null,
         videoSource: form.videoSource,
         youtubeVideoId:
           form.videoSource === 'YOUTUBE' ? form.youtubeVideoId.trim() || null : null,
@@ -301,6 +314,22 @@ export function VideosPage() {
                   <option value="PODCAST">Podcast</option>
                   <option value="FILMS">Films</option>
                   <option value="EDUCATION">Education</option>
+                </select>
+              </label>
+              <label>
+                Collection
+                <select
+                  value={form.collectionId}
+                  onChange={(e) => setForm({ ...form, collectionId: e.target.value })}
+                >
+                  <option value="">No collection</option>
+                  {collections
+                    .filter((item) => item.category === form.category)
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.title}
+                      </option>
+                    ))}
                 </select>
               </label>
               <label>

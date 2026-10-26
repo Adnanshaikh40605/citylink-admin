@@ -9,7 +9,10 @@ const links = [
   { to: '/photos', label: 'Photos' },
   { to: '/news', label: 'News' },
   { to: '/videos', label: 'Videos & Shows' },
+  { to: '/collections', label: 'Collections' },
+  { to: '/voting', label: 'Voting & Polls' },
   { to: '/updates', label: 'Update Message' },
+  { to: '/daily-updates', label: 'Daily Updates' },
   { to: '/users', label: 'Users' },
   { to: '/settings', label: 'Admin Settings' },
 ];
