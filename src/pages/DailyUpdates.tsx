@@ -7,15 +7,20 @@ import {
   PageHeader,
   Toast,
 } from '../components/ui';
+import { ImageField } from '../components/ImageField';
+import { VideoField } from '../components/VideoField';
 
 type FormState = {
   id?: string;
   title: string;
   description: string;
   contentType: 'IMAGE' | 'VIDEO';
+  videoSource: 'YOUTUBE' | 'UPLOAD';
   imageUrl: string;
   youtubeVideoId: string;
+  videoFileUrl: string;
   thumbnail: string;
+  featured: boolean;
   published: boolean;
 };
 
@@ -23,9 +28,12 @@ const emptyForm = (): FormState => ({
   title: '',
   description: '',
   contentType: 'IMAGE',
+  videoSource: 'YOUTUBE',
   imageUrl: '',
   youtubeVideoId: '',
+  videoFileUrl: '',
   thumbnail: '',
+  featured: false,
   published: false,
 });
 
@@ -62,9 +70,12 @@ export function DailyUpdatesPage() {
       title: item.title,
       description: item.description,
       contentType: item.contentType,
+      videoSource: item.videoSource ?? 'YOUTUBE',
       imageUrl: item.imageUrl ?? '',
       youtubeVideoId: item.youtubeVideoId ?? '',
+      videoFileUrl: item.videoFileUrl ?? '',
       thumbnail: item.thumbnail,
+      featured: item.featured,
       published: item.published,
     });
   }
@@ -76,9 +87,18 @@ export function DailyUpdatesPage() {
       title: form.title.trim(),
       description: form.description.trim(),
       contentType: form.contentType,
-      imageUrl: form.imageUrl.trim() || null,
-      youtubeVideoId: form.youtubeVideoId.trim() || null,
-      thumbnail: form.thumbnail.trim(),
+      videoSource: form.contentType === 'VIDEO' ? form.videoSource : 'YOUTUBE',
+      imageUrl: form.contentType === 'IMAGE' ? form.imageUrl.trim() || form.thumbnail.trim() || null : null,
+      youtubeVideoId:
+        form.contentType === 'VIDEO' && form.videoSource === 'YOUTUBE'
+          ? form.youtubeVideoId.trim() || null
+          : null,
+      videoFileUrl:
+        form.contentType === 'VIDEO' && form.videoSource === 'UPLOAD'
+          ? form.videoFileUrl.trim() || null
+          : null,
+      thumbnail: form.thumbnail.trim() || form.imageUrl.trim(),
+      featured: form.featured,
       published: form.published,
     };
     try {
@@ -125,7 +145,7 @@ export function DailyUpdatesPage() {
     <>
       <PageHeader
         title="Daily Updates"
-        subtitle="Published items appear on the app homepage All tab. Image posts do not open a video player."
+        subtitle="Standalone updates for the app All tab. Content marked Daily Update on Matches, News or Videos also appears here."
       />
       <form className="card card-pad" onSubmit={save}>
         <div className="form-grid">
@@ -159,28 +179,58 @@ export function DailyUpdatesPage() {
               <option value="VIDEO">Video</option>
             </select>
           </label>
-          <label>
-            Thumbnail or image URL
-            <input
-              value={form.contentType === 'IMAGE' ? form.imageUrl : form.thumbnail}
-              onChange={(e) =>
-                setForm(
-                  form.contentType === 'IMAGE'
-                    ? { ...form, imageUrl: e.target.value, thumbnail: e.target.value }
-                    : { ...form, thumbnail: e.target.value },
-                )
-              }
+          {form.contentType === 'IMAGE' ? (
+            <ImageField
+              label="Photo"
+              value={form.imageUrl || form.thumbnail}
+              onChange={(url) => setForm({ ...form, imageUrl: url, thumbnail: url })}
             />
-          </label>
-          {form.contentType === 'VIDEO' ? (
-            <label className="full">
-              YouTube URL or ID
-              <input
-                value={form.youtubeVideoId}
-                onChange={(e) => setForm({ ...form, youtubeVideoId: e.target.value })}
+          ) : (
+            <>
+              <label>
+                Video source
+                <select
+                  value={form.videoSource}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      videoSource: e.target.value as 'YOUTUBE' | 'UPLOAD',
+                    })
+                  }
+                >
+                  <option value="YOUTUBE">YouTube</option>
+                  <option value="UPLOAD">Choose video file</option>
+                </select>
+              </label>
+              {form.videoSource === 'YOUTUBE' ? (
+                <label className="full">
+                  YouTube URL or ID
+                  <input
+                    value={form.youtubeVideoId}
+                    onChange={(e) => setForm({ ...form, youtubeVideoId: e.target.value })}
+                  />
+                </label>
+              ) : (
+                <VideoField
+                  value={form.videoFileUrl}
+                  onChange={(videoFileUrl) => setForm({ ...form, videoFileUrl })}
+                />
+              )}
+              <ImageField
+                label="Video thumbnail"
+                value={form.thumbnail}
+                onChange={(thumbnail) => setForm({ ...form, thumbnail })}
               />
-            </label>
-          ) : null}
+            </>
+          )}
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={form.featured}
+              onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+            />
+            Featured
+          </label>
           <label className="check">
             <input
               type="checkbox"
@@ -213,6 +263,7 @@ export function DailyUpdatesPage() {
               <tr>
                 <th>Title</th>
                 <th>Type</th>
+                <th>Source</th>
                 <th>Status</th>
                 <th />
               </tr>
@@ -222,6 +273,7 @@ export function DailyUpdatesPage() {
                 <tr key={item.id}>
                   <td>{item.title}</td>
                   <td>{item.contentType === 'VIDEO' ? 'Video' : 'Image'}</td>
+                  <td>{item.sourceType ? `${item.sourceType}` : 'Standalone'}</td>
                   <td>{item.published ? 'Published' : 'Draft'}</td>
                   <td className="row-actions">
                     <button className="btn ghost" type="button" onClick={() => edit(item)}>

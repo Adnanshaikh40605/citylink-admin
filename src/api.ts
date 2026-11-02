@@ -121,6 +121,7 @@ export type Match = {
   youtubeVideoId: string | null;
   videoFileUrl?: string | null;
   featured: boolean;
+  dailyUpdate?: boolean;
   published: boolean;
   photoCount?: number;
   photos?: Photo[];
@@ -140,10 +141,14 @@ export type NewsItem = {
   id: string;
   title: string;
   description: string;
+  contentType?: 'IMAGE' | 'VIDEO';
+  videoSource?: 'YOUTUBE' | 'UPLOAD';
   thumbnail: string;
   youtubeVideoId: string | null;
+  videoFileUrl?: string | null;
   publishedAt: string;
   featured: boolean;
+  dailyUpdate?: boolean;
   published: boolean;
 };
 
@@ -160,6 +165,7 @@ export type ShowItem = {
   collectionId?: string | null;
   views: number;
   featured: boolean;
+  dailyUpdate?: boolean;
   published: boolean;
   publishedAt: string;
 };
@@ -181,10 +187,14 @@ export type DailyUpdateItem = {
   description: string;
   contentType: 'IMAGE' | 'VIDEO';
   imageUrl: string | null;
+  videoSource?: 'YOUTUBE' | 'UPLOAD';
   youtubeVideoId: string | null;
+  videoFileUrl?: string | null;
   thumbnail: string;
   published: boolean;
   featured: boolean;
+  sourceType?: string | null;
+  sourceId?: string | null;
   publishedAt: string;
 };
 

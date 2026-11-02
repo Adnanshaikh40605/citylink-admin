@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, type CollectionItem } from '../api';
 import { EmptyState, ErrorState, LoadingState, PageHeader, Toast } from '../components/ui';
+import { ImageField } from '../components/ImageField';
 
 type FormState = {
   id?: string;
@@ -124,13 +125,11 @@ export function CollectionsPage() {
               onChange={(e) => setForm({ ...form, description: e.target.value })}
             />
           </label>
-          <label className="full">
-            Thumbnail URL
-            <input
-              value={form.thumbnail}
-              onChange={(e) => setForm({ ...form, thumbnail: e.target.value })}
-            />
-          </label>
+          <ImageField
+            label="Collection thumbnail"
+            value={form.thumbnail}
+            onChange={(thumbnail) => setForm({ ...form, thumbnail })}
+          />
           <label className="check">
             <input
               type="checkbox"

@@ -14,6 +14,7 @@ import {
   toLocalInput,
 } from '../components/ui';
 import { ImageField } from '../components/ImageField';
+import { VideoField } from '../components/VideoField';
 
 type FormState = {
   id?: string;
@@ -29,6 +30,7 @@ type FormState = {
   youtubeVideoId: string;
   videoFileUrl: string;
   featured: boolean;
+  dailyUpdate: boolean;
   published: boolean;
 };
 
@@ -45,6 +47,7 @@ const emptyForm = (tournamentId = ''): FormState => ({
   youtubeVideoId: '',
   videoFileUrl: '',
   featured: false,
+  dailyUpdate: false,
   published: true,
 });
 
@@ -120,6 +123,7 @@ export function MatchesPage() {
       youtubeVideoId: item.youtubeVideoId ?? '',
       videoFileUrl: item.videoFileUrl ?? '',
       featured: item.featured,
+      dailyUpdate: Boolean(item.dailyUpdate),
       published: item.published,
     });
   }
@@ -144,6 +148,7 @@ export function MatchesPage() {
         videoFileUrl:
           form.videoSource === 'UPLOAD' ? form.videoFileUrl.trim() || null : null,
         featured: form.featured,
+        dailyUpdate: form.dailyUpdate,
         published: form.published,
       };
       if (form.id) {
@@ -412,14 +417,14 @@ export function MatchesPage() {
                   }
                 >
                   <option value="YOUTUBE">YouTube ID or URL</option>
-                  <option value="UPLOAD">Uploaded video URL</option>
+                  <option value="UPLOAD">Choose video file</option>
                 </select>
               </label>
               {form.videoSource === 'YOUTUBE' ? (
-                <label>
+                <label className="full">
                   YouTube Video ID or URL
                   <input
-                    placeholder="https://youtu.be/… or 11-character ID"
+                    placeholder="https://youtu.be/... or 11-character ID"
                     value={form.youtubeVideoId}
                     onChange={(e) =>
                       setForm({ ...form, youtubeVideoId: e.target.value })
@@ -427,19 +432,14 @@ export function MatchesPage() {
                   />
                 </label>
               ) : (
-                <label>
-                  Uploaded video URL
-                  <input
-                    placeholder="https://…/match.mp4"
-                    value={form.videoFileUrl}
-                    onChange={(e) =>
-                      setForm({ ...form, videoFileUrl: e.target.value })
-                    }
-                  />
-                </label>
+                <VideoField
+                  label="Highlight video file"
+                  value={form.videoFileUrl}
+                  onChange={(videoFileUrl) => setForm({ ...form, videoFileUrl })}
+                />
               )}
               <ImageField
-                label="Thumbnail"
+                label="Match thumbnail"
                 value={form.thumbnail}
                 onChange={(thumbnail) => setForm({ ...form, thumbnail })}
               />
@@ -461,6 +461,16 @@ export function MatchesPage() {
                   }
                 />
                 Featured
+              </label>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={form.dailyUpdate}
+                  onChange={(e) =>
+                    setForm({ ...form, dailyUpdate: e.target.checked })
+                  }
+                />
+                Daily Update
               </label>
               <label className="check-row">
                 <input

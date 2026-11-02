@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ApiError, api, type PageResult, type ShowItem } from '../api';
 import { ImageField } from '../components/ImageField';
+import { VideoField } from '../components/VideoField';
 import {
   EmptyState,
   ErrorState,
@@ -28,6 +29,7 @@ type FormState = {
   duration: string;
   views: string;
   featured: boolean;
+  dailyUpdate: boolean;
   published: boolean;
   publishedAt: string;
 };
@@ -44,6 +46,7 @@ const emptyForm = (): FormState => ({
   duration: '',
   views: '0',
   featured: false,
+  dailyUpdate: false,
   published: false,
   publishedAt: toLocalInput(new Date().toISOString()),
 });
@@ -58,7 +61,6 @@ export function VideosPage() {
   const [form, setForm] = useState<FormState | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
   const [collections, setCollections] = useState<
     { id: string; title: string; category: string }[]
   >([]);
@@ -75,15 +77,28 @@ export function VideosPage() {
     }
   }
 
+  async function loadCollections() {
+    try {
+      const body = await api<{ data: { id: string; title: string; category: string }[] }>(
+        '/admin/collections',
+      );
+      setCollections(body.data);
+    } catch {
+      setCollections([]);
+    }
+  }
+
   useEffect(() => {
     void load();
   }, [page, category]);
 
   useEffect(() => {
-    void api<{ data: { id: string; title: string; category: string }[] }>('/admin/collections')
-      .then((body) => setCollections(body.data))
-      .catch(() => setCollections([]));
+    void loadCollections();
   }, []);
+
+  useEffect(() => {
+    if (form) void loadCollections();
+  }, [form?.category]);
 
   useEffect(() => {
     if (params.get('new') === '1') {
@@ -113,27 +128,10 @@ export function VideosPage() {
       duration: item.duration,
       views: String(item.views),
       featured: item.featured,
+      dailyUpdate: Boolean(item.dailyUpdate),
       published: item.published,
       publishedAt: toLocalInput(item.publishedAt),
     });
-  }
-
-  async function uploadVideo(file: File | null) {
-    if (!file || !form) return;
-    setUploading(true);
-    try {
-      const body = new FormData();
-      body.append('file', file);
-      const res = await api<{ url: string }>('/admin/uploads/video', {
-        method: 'POST',
-        body,
-      });
-      setForm({ ...form, videoFileUrl: res.url, videoSource: 'UPLOAD' });
-    } catch (err) {
-      setToast(err instanceof Error ? err.message : 'Video upload failed.');
-    } finally {
-      setUploading(false);
-    }
   }
 
   async function save(e: FormEvent) {
@@ -155,6 +153,7 @@ export function VideosPage() {
         duration: form.duration,
         views: Number(form.views) || 0,
         featured: form.featured,
+        dailyUpdate: form.dailyUpdate,
         published: form.published,
         publishedAt: fromLocalInput(form.publishedAt),
       };
@@ -357,19 +356,12 @@ export function VideosPage() {
                   />
                 </label>
               ) : (
-                <label className="full">
-                  Video file (MP4, WebM, MOV)
-                  <input
-                    type="file"
-                    accept="video/mp4,video/webm,video/quicktime"
-                    onChange={(e) => void uploadVideo(e.target.files?.[0] ?? null)}
-                  />
-                  <span className="muted">
-                    {uploading
-                      ? 'Uploading...'
-                      : form.videoFileUrl || 'No file uploaded yet.'}
-                  </span>
-                </label>
+                <VideoField
+                  value={form.videoFileUrl}
+                  onChange={(videoFileUrl) =>
+                    setForm({ ...form, videoFileUrl, videoSource: 'UPLOAD' })
+                  }
+                />
               )}
               <ImageField
                 label="Thumbnail"
@@ -409,6 +401,14 @@ export function VideosPage() {
                   onChange={(e) => setForm({ ...form, featured: e.target.checked })}
                 />
                 Featured
+              </label>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={form.dailyUpdate}
+                  onChange={(e) => setForm({ ...form, dailyUpdate: e.target.checked })}
+                />
+                Daily Update
               </label>
               <label className="check-row">
                 <input

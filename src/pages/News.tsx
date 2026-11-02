@@ -14,25 +14,34 @@ import {
   toLocalInput,
 } from '../components/ui';
 import { ImageField } from '../components/ImageField';
+import { VideoField } from '../components/VideoField';
 
 type FormState = {
   id?: string;
   title: string;
   description: string;
+  contentType: 'IMAGE' | 'VIDEO';
+  videoSource: 'YOUTUBE' | 'UPLOAD';
   thumbnail: string;
   youtubeVideoId: string;
+  videoFileUrl: string;
   publishedAt: string;
   featured: boolean;
+  dailyUpdate: boolean;
   published: boolean;
 };
 
 const emptyForm = (): FormState => ({
   title: '',
   description: '',
+  contentType: 'IMAGE',
+  videoSource: 'YOUTUBE',
   thumbnail: '',
   youtubeVideoId: '',
+  videoFileUrl: '',
   publishedAt: toLocalInput(new Date().toISOString()),
   featured: false,
+  dailyUpdate: false,
   published: true,
 });
 
@@ -84,10 +93,14 @@ export function NewsPage() {
       id: item.id,
       title: item.title,
       description: item.description,
+      contentType: item.contentType ?? (item.youtubeVideoId || item.videoFileUrl ? 'VIDEO' : 'IMAGE'),
+      videoSource: item.videoSource ?? (item.videoFileUrl ? 'UPLOAD' : 'YOUTUBE'),
       thumbnail: item.thumbnail,
       youtubeVideoId: item.youtubeVideoId ?? '',
+      videoFileUrl: item.videoFileUrl ?? '',
       publishedAt: toLocalInput(item.publishedAt),
       featured: item.featured,
+      dailyUpdate: Boolean(item.dailyUpdate),
       published: item.published,
     });
   }
@@ -100,10 +113,20 @@ export function NewsPage() {
       const body = {
         title: form.title.trim(),
         description: form.description,
+        contentType: form.contentType,
+        videoSource: form.contentType === 'VIDEO' ? form.videoSource : 'YOUTUBE',
         thumbnail: form.thumbnail,
-        youtubeVideoId: form.youtubeVideoId.trim() || null,
+        youtubeVideoId:
+          form.contentType === 'VIDEO' && form.videoSource === 'YOUTUBE'
+            ? form.youtubeVideoId.trim() || null
+            : null,
+        videoFileUrl:
+          form.contentType === 'VIDEO' && form.videoSource === 'UPLOAD'
+            ? form.videoFileUrl.trim() || null
+            : null,
         publishedAt: fromLocalInput(form.publishedAt),
         featured: form.featured,
+        dailyUpdate: form.dailyUpdate,
         published: form.published,
       };
       if (form.id) {
@@ -261,17 +284,58 @@ export function NewsPage() {
                   }
                 />
               </label>
-              <label className="full">
-                YouTube Video ID or URL (leave empty for image-only news)
-                <input
-                  value={form.youtubeVideoId}
+              <label>
+                Content type
+                <select
+                  value={form.contentType}
                   onChange={(e) =>
-                    setForm({ ...form, youtubeVideoId: e.target.value })
+                    setForm({
+                      ...form,
+                      contentType: e.target.value as 'IMAGE' | 'VIDEO',
+                    })
                   }
-                />
+                >
+                  <option value="IMAGE">Image only</option>
+                  <option value="VIDEO">Video</option>
+                </select>
               </label>
+              {form.contentType === 'VIDEO' ? (
+                <>
+                  <label>
+                    Video source
+                    <select
+                      value={form.videoSource}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          videoSource: e.target.value as 'YOUTUBE' | 'UPLOAD',
+                        })
+                      }
+                    >
+                      <option value="YOUTUBE">YouTube</option>
+                      <option value="UPLOAD">Choose video file</option>
+                    </select>
+                  </label>
+                  {form.videoSource === 'YOUTUBE' ? (
+                    <label className="full">
+                      YouTube Video ID or URL
+                      <input
+                        value={form.youtubeVideoId}
+                        onChange={(e) =>
+                          setForm({ ...form, youtubeVideoId: e.target.value })
+                        }
+                      />
+                    </label>
+                  ) : (
+                    <VideoField
+                      value={form.videoFileUrl}
+                      onChange={(videoFileUrl) => setForm({ ...form, videoFileUrl })}
+                    />
+                  )}
+                </>
+              ) : null}
               <ImageField
-                label="Thumbnail"
+                label={form.contentType === 'IMAGE' ? 'Photo' : 'Thumbnail'}
                 value={form.thumbnail}
                 onChange={(thumbnail) => setForm({ ...form, thumbnail })}
               />
@@ -295,6 +359,16 @@ export function NewsPage() {
                   }
                 />
                 Featured
+              </label>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={form.dailyUpdate}
+                  onChange={(e) =>
+                    setForm({ ...form, dailyUpdate: e.target.checked })
+                  }
+                />
+                Daily Update
               </label>
               <label className="check-row">
                 <input
