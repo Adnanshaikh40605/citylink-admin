@@ -4,9 +4,16 @@ import {
   EmptyState,
   ErrorState,
   LoadingState,
+  Modal,
   PageHeader,
   Toast,
 } from '../components/ui';
+
+type EditForm = {
+  id: string;
+  title: string;
+  message: string;
+};
 
 export function UpdatesPage() {
   const [title, setTitle] = useState('');
@@ -15,6 +22,7 @@ export function UpdatesPage() {
   const [result, setResult] = useState<PageResult<BroadcastItem> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [edit, setEdit] = useState<EditForm | null>(null);
 
   async function load() {
     setError(null);
@@ -56,6 +64,28 @@ export function UpdatesPage() {
       await load();
     } catch (err) {
       setToast(err instanceof Error ? err.message : 'Could not send update.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveEdit(e: FormEvent) {
+    e.preventDefault();
+    if (!edit) return;
+    setBusy(true);
+    try {
+      await api(`/admin/broadcasts/${edit.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          title: edit.title.trim(),
+          message: edit.message.trim(),
+        }),
+      });
+      setToast('Update saved.');
+      setEdit(null);
+      await load();
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : 'Could not save update.');
     } finally {
       setBusy(false);
     }
@@ -128,9 +158,28 @@ export function UpdatesPage() {
                   <td className="muted">{item.pushStatus}</td>
                   <td>{new Date(item.publishedAt).toLocaleString()}</td>
                   <td>
-                    <button type="button" className="btn danger" onClick={() => void remove(item)}>
-                      Delete
-                    </button>
+                    <div className="row-actions">
+                      <button
+                        type="button"
+                        className="btn secondary"
+                        onClick={() =>
+                          setEdit({
+                            id: item.id,
+                            title: item.title,
+                            message: item.message,
+                          })
+                        }
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="btn danger"
+                        onClick={() => void remove(item)}
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -138,6 +187,46 @@ export function UpdatesPage() {
           </table>
         </div>
       ) : null}
+
+      {edit ? (
+        <Modal title="Edit Update" onClose={() => setEdit(null)}>
+          <form onSubmit={saveEdit}>
+            <div className="form-grid">
+              <label className="full">
+                Title
+                <input
+                  required
+                  value={edit.title}
+                  onChange={(e) => setEdit({ ...edit, title: e.target.value })}
+                />
+              </label>
+              <label className="full">
+                Message
+                <textarea
+                  required
+                  value={edit.message}
+                  onChange={(e) =>
+                    setEdit({ ...edit, message: e.target.value })
+                  }
+                />
+              </label>
+            </div>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn secondary"
+                onClick={() => setEdit(null)}
+              >
+                Cancel
+              </button>
+              <button className="btn" type="submit" disabled={busy}>
+                {busy ? 'Saving...' : 'Save'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      ) : null}
+
       <Toast message={toast} />
     </>
   );

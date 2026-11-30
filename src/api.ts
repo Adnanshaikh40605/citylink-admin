@@ -73,7 +73,8 @@ export async function api<T>(
 export type AdminUser = {
   id: string;
   name: string;
-  email: string;
+  /** Intentionally omitted from admin list/detail responses for privacy. */
+  email?: string;
   phone?: string;
   profileImage?: string | null;
   role: 'USER' | 'ADMIN';
@@ -81,6 +82,7 @@ export type AdminUser = {
   nickname?: string | null;
   followers?: number;
   following?: number;
+  isPublic?: boolean;
   status: string;
   createdAt: string;
   watchHistoryCount?: number;
@@ -102,6 +104,7 @@ export type Tournament = {
   startDate: string;
   endDate: string;
   featured: boolean;
+  dailyUpdate?: boolean;
   published: boolean;
   matchCount?: number;
 };
@@ -229,6 +232,28 @@ export type BroadcastItem = {
   published: boolean;
   publishedAt: string;
   pushStatus: string;
+};
+
+export type AdPlacement = 'home' | 'live' | 'news' | 'match' | 'profile';
+export type AdStatus = 'DRAFT' | 'SCHEDULED' | 'ACTIVE' | 'PAUSED' | 'EXPIRED';
+
+export type AdvertisementItem = {
+  id: string;
+  name: string;
+  advertiser: string;
+  imageUrl: string;
+  headline: string;
+  description: string;
+  destinationUrl: string;
+  placement: AdPlacement;
+  status: AdStatus;
+  priority: number;
+  startsAt: string | null;
+  endsAt: string | null;
+  impressions: number;
+  clicks: number;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type DashboardTotals = {

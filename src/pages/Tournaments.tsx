@@ -23,6 +23,7 @@ type FormState = {
   startDate: string;
   endDate: string;
   featured: boolean;
+  dailyUpdate: boolean;
   published: boolean;
 };
 
@@ -33,6 +34,7 @@ const emptyForm = (): FormState => ({
   startDate: '',
   endDate: '',
   featured: false,
+  dailyUpdate: false,
   published: true,
 });
 
@@ -98,6 +100,7 @@ export function TournamentsPage() {
       startDate: toLocalInput(item.startDate),
       endDate: toLocalInput(item.endDate),
       featured: item.featured,
+      dailyUpdate: Boolean(item.dailyUpdate),
       published: item.published,
     });
   }
@@ -114,6 +117,7 @@ export function TournamentsPage() {
         startDate: fromLocalInput(form.startDate),
         endDate: fromLocalInput(form.endDate),
         featured: form.featured,
+        dailyUpdate: form.dailyUpdate,
         published: form.published,
       };
       if (form.id) {
@@ -220,6 +224,9 @@ export function TournamentsPage() {
                       {item.featured ? (
                         <StatusBadge status="featured" />
                       ) : null}
+                      {item.dailyUpdate ? (
+                        <StatusBadge status="daily update" />
+                      ) : null}
                     </div>
                   </td>
                   <td>
@@ -311,6 +318,16 @@ export function TournamentsPage() {
                   }
                 />
                 Featured
+              </label>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={form.dailyUpdate}
+                  onChange={(e) =>
+                    setForm({ ...form, dailyUpdate: e.target.checked })
+                  }
+                />
+                Daily Update
               </label>
               <label className="check-row">
                 <input

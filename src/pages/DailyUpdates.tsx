@@ -22,6 +22,8 @@ type FormState = {
   thumbnail: string;
   featured: boolean;
   published: boolean;
+  sourceType: string;
+  sourceId: string;
 };
 
 const emptyForm = (): FormState => ({
@@ -35,6 +37,8 @@ const emptyForm = (): FormState => ({
   thumbnail: '',
   featured: false,
   published: false,
+  sourceType: '',
+  sourceId: '',
 });
 
 export function DailyUpdatesPage() {
@@ -77,12 +81,16 @@ export function DailyUpdatesPage() {
       thumbnail: item.thumbnail,
       featured: item.featured,
       published: item.published,
+      sourceType: item.sourceType ?? '',
+      sourceId: item.sourceId ?? '',
     });
   }
 
   async function save(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
+    const linkedType = form.sourceType.trim();
+    const linkedId = form.sourceId.trim();
     const payload = {
       title: form.title.trim(),
       description: form.description.trim(),
@@ -100,6 +108,8 @@ export function DailyUpdatesPage() {
       thumbnail: form.thumbnail.trim() || form.imageUrl.trim(),
       featured: form.featured,
       published: form.published,
+      sourceType: linkedType && linkedId ? linkedType : null,
+      sourceId: linkedType && linkedId ? linkedId : null,
     };
     try {
       if (form.id) {
@@ -145,7 +155,7 @@ export function DailyUpdatesPage() {
     <>
       <PageHeader
         title="Daily Updates"
-        subtitle="Standalone updates for the app All tab. Content marked Daily Update on Matches, News or Videos also appears here."
+        subtitle="Standalone updates for the app All tab. Content marked Daily Update on Tournaments, Matches, News or Videos also appears here. Optional source link opens the original item in the app."
       />
       <form className="card card-pad" onSubmit={save}>
         <div className="form-grid">
@@ -223,6 +233,32 @@ export function DailyUpdatesPage() {
               />
             </>
           )}
+          <label>
+            Link to original (optional)
+            <select
+              value={form.sourceType}
+              onChange={(e) => setForm({ ...form, sourceType: e.target.value })}
+            >
+              <option value="">None (image/video detail only)</option>
+              <option value="TOURNAMENT">Tournament</option>
+              <option value="MATCH">Match</option>
+              <option value="NEWS">News</option>
+              <option value="SHOW">Show / Video</option>
+              <option value="PODCAST">Podcast</option>
+              <option value="FILMS">Films</option>
+              <option value="EVENTS">Events</option>
+              <option value="EDUCATION">Education</option>
+            </select>
+          </label>
+          <label>
+            Original content ID
+            <input
+              value={form.sourceId}
+              onChange={(e) => setForm({ ...form, sourceId: e.target.value })}
+              placeholder={form.sourceType ? 'Paste the content ID' : 'Select a type first'}
+              disabled={!form.sourceType}
+            />
+          </label>
           <label className="check">
             <input
               type="checkbox"

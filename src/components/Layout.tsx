@@ -11,9 +11,12 @@ const links = [
   { to: '/videos', label: 'Videos & Shows' },
   { to: '/collections', label: 'Collections' },
   { to: '/voting', label: 'Voting & Polls' },
+  { to: '/ads', label: 'Advertisements' },
   { to: '/updates', label: 'Update Message' },
   { to: '/daily-updates', label: 'Daily Updates' },
   { to: '/users', label: 'Users' },
+  { to: '/analytics', label: 'Analytics' },
+  { to: '/audit', label: 'Audit history' },
   { to: '/settings', label: 'Admin Settings' },
 ];
 

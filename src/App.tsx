@@ -15,6 +15,9 @@ import { UpdatesPage } from './pages/Updates';
 import { UsersPage } from './pages/Users';
 import { VideosPage } from './pages/Videos';
 import { VotingPage } from './pages/Voting';
+import { AnalyticsPage } from './pages/Analytics';
+import { AdvertisementsPage } from './pages/Advertisements';
+import { AuditLogsPage } from './pages/AuditLogs';
 
 function Protected({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -44,9 +47,12 @@ export default function App() {
           <Route path="videos" element={<VideosPage />} />
           <Route path="collections" element={<CollectionsPage />} />
           <Route path="voting" element={<VotingPage />} />
+          <Route path="ads" element={<AdvertisementsPage />} />
           <Route path="updates" element={<UpdatesPage />} />
           <Route path="daily-updates" element={<DailyUpdatesPage />} />
           <Route path="users" element={<UsersPage />} />
+          <Route path="analytics" element={<AnalyticsPage />} />
+          <Route path="audit" element={<AuditLogsPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
