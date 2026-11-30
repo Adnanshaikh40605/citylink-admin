@@ -155,7 +155,7 @@ export function DailyUpdatesPage() {
     <>
       <PageHeader
         title="Daily Updates"
-        subtitle="Standalone updates for the app All tab. Content marked Daily Update on Tournaments, Matches, News or Videos also appears here. Optional source link opens the original item in the app."
+        subtitle="Standalone updates for the app All tab. Image-only updates (no link) stay non-clickable in the app. Set Link to original + content ID to open that destination on tap. Videos without a link open the in-app player."
       />
       <form className="card card-pad" onSubmit={save}>
         <div className="form-grid">
